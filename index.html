@@ -1,11 +1,37 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>UAS Grafkom: Orbit 560 km</title>
+    <link rel="stylesheet" href="src/style.css">
+    <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
 </head>
-<body>
-
+<body data-mode="film">
+    <canvas id="view"></canvas>
+    <div id="cap" aria-live="polite"></div>
+    <div id="hud">
+        <strong id="mode"></strong>
+        <span id="help">WASD gerak, Q/E turun naik, seret mouse atau panah untuk pitch dan yaw, Z/C roll, roda untuk zoom. O orbit, F bebas, V film.</span>
+        <span id="hit"></span>
+    </div>
+    <aside id="panel">
+        <h2>Teknik render</h2><div id="fx"></div>
+        <h2>Komponen cahaya</h2><div id="lights"></div>
+    </aside>
+    <div id="dock">
+        <button id="play">Putar</button><span id="time">00:00</span>
+        <input id="seek" type="range" min="0" step="0.05" value="0" aria-label="Waktu film">
+        <button id="film">Film</button><button id="free">Bebas</button><button id="orbit">Orbit</button><span id="fps"></span>
+    </div>
+    <section id="intro">
+        <h1>Orbit 560 km</h1>
+        <p>Perbaikan teleskop berubah jadi evakuasi. Dua menit, satu gerakan kamera, tanpa potongan.</p>
+        <div id="load"><div id="bar"></div></div>
+        <button id="start" hidden>Mulai</button>
+    </section>
+    <script type="module" src="src/main.js"></script>
 </body>
 </html>
