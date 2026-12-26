@@ -4,7 +4,7 @@ import { buildWorld } from './world.js';
 import { createStory, CAPTIONS, END } from './story.js';
 import { createPost } from './post.js';
 import { createFreeCamera, collide } from './camera.js';
-import { createAudio } from './audio.js';
+import { createAudio, ready } from './audio.js';
 
 const $ = (s) => document.querySelector(s);
 const renderer = new THREE.WebGLRenderer({ canvas: $('#view'), powerPreference: 'high-performance' });
@@ -95,11 +95,11 @@ const toggles = Object.keys(LABELS).map((id, i) => {
 });
 
 // Browser baru mengizinkan suara setelah ada klik atau tombol, jadi audio dibuat saat pertama kali diputar.
-let audio;
+let audio, wav;
 const mute = () => { S.mute = !S.mute; $('#mute').textContent = S.mute ? 'Suara mati' : 'Suara nyala'; $('#mute').setAttribute('aria-pressed', String(!S.mute)); };
 $('#mute').onclick = mute;
 document.addEventListener('visibilitychange', () => audio?.ctx[document.hidden ? 'suspend' : 'resume']());
-const play = (on) => { if (on) { audio ??= createAudio(); audio.ctx.resume(); } S.playing = on; $('#play').textContent = on ? 'Jeda' : 'Putar'; document.body.classList.toggle('playing', on); };
+const play = (on) => { if (on) { audio ??= createAudio(wav); audio.ctx.resume(); } S.playing = on; if (!on) audio?.update(S.t, false, S.mute); $('#play').textContent = on ? 'Jeda' : 'Putar'; document.body.classList.toggle('playing', on); };
 let idle; addEventListener('pointermove', () => { document.body.classList.add('active'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('active'), 2500); });
 $('#play').onclick = () => { if (S.t >= END) S.t = 0; play(!S.playing); };
 $('#seek').oninput = (e) => { S.t = +e.target.value; };
@@ -117,9 +117,9 @@ const focus = new THREE.Vector3();
 let tick = 0;
 renderer.shadowMap.autoUpdate = false;                            // shadow map diperbarui tiap dua frame
 function frame(dt) {
-  if (S.playing) { S.t += dt; if (S.t >= END) { S.t = END; play(false); if (S.mode === 'film') setMode('orbit'); } }
+  if (S.playing) { S.t += dt + 0.05 * audio.update(S.t, true, S.mute); if (S.t >= END) { S.t = END; play(false); if (S.mode === 'film') setMode('orbit'); } }
   story.update(S.t);
-  if (S.mode === 'film') { story.camera(camera, S.t); S.hit = collide(camera.position); camera.updateMatrixWorld(true); focus.fromArray(story.focus(S.t)); } else { free.update(dt); focus.set(0, 0, -7).applyMatrix4(camera.matrixWorld); }
+  if (S.mode === 'film') { story.camera(camera, S.t); collide(camera.position); camera.updateMatrixWorld(true); focus.fromArray(story.focus(S.t)); } else { free.update(dt); focus.set(0, 0, -7).applyMatrix4(camera.matrixWorld); }
   // Shadow map mengikuti titik fokus kamera, digeser per texel supaya tepi bayangan tidak bergetar.
   focus.lerp(camera.position, 0.35); const g = 22 / 2048 * 8; focus.set(Math.round(focus.x / g) * g, Math.round(focus.y / g) * g, Math.round(focus.z / g) * g);
   sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN, 45);
@@ -128,8 +128,6 @@ function frame(dt) {
   renderMirror();
   post.final.uniforms.uFade.value = S.mode === 'film' ? Math.min(1, S.t / 1.5 + (S.playing ? 0 : 1), (END - S.t) / 1.5 + (S.playing ? 0 : 1)) : 1;
   post.render(scene, camera, story.jet);
-
-  audio?.update(S.t, audio.ctx.currentTime, dt, { level: S.mute ? 0 : S.playing ? 1 : S.mode === 'film' ? 0 : 0.6, playing: S.playing, jet: story.jet.power, hit: S.mode === 'film' ? S.hit : free.hit });
 
   const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('#time').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; $('#seek').value = S.t;
@@ -151,6 +149,7 @@ function loop(now) {
 }
 $('#seek').max = END; setMode('film');
 for (const t of [118, 60, 0]) { S.t = t; frame(0); }              // pemanasan: semua shader dikompilasi sebelum film mulai
+wav = await ready;
 last = performance.now();
 $('#load').hidden = true; $('#start').hidden = false;
 S.raf = requestAnimationFrame(loop);
