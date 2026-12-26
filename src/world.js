@@ -74,7 +74,7 @@ function makeMaterials(mirror) {
   const pan = { normalMap: panN, roughnessMap: panR }, foil = { normalMap: foilN, roughnessMap: foilR };
   return {
     gold: std({ ...foil, color: 0xe0a040, metalness: 1, roughness: 0.85, normalScale: v2(1.5) }, { dirt: 0.25 }),
-    silver: std({ ...foil, color: 0xc9ced2, metalness: 1, roughness: 0.8, normalScale: v2(0.9) }, { dirt: 0.3 }),
+    silver: std({ ...foil, color: 0xc9ced2, metalness: 1, roughness: 0.5, normalScale: v2(0.7) }, { dirt: 0.3 }),
     tube: std({ normalMap: quiN, roughnessMap: quiR, color: 0x868d92, metalness: 0.95, roughness: 0.9, normalScale: v2(0.8) }, { dirt: 0.55, scale: 0.9, rim: 0.4, caustic: 0.3 }),
     alu: std({ ...pan, color: 0xb9bec2, metalness: 0.9, roughness: 1 }, { dirt: 0.4 }),
     dark: std({ ...pan, color: 0x23272b, metalness: 0.6, roughness: 1.2 }, { dirt: 0.3, rim: 0.2 }),
@@ -136,7 +136,7 @@ function buildBay(M) {
   const boxes = [[20.0, 11.0, 1.75, 1.3, 1.15, 0.95], [21.8, 10.95, 1.8, 1.4, 1.0, 0.9], [23.8, 11.15, 1.75, 1.6, 1.4, 1.0], [26.0, 11.0, 1.7, 1.5, 1.1, 1.0],
     [20.2, 11.0, -1.85, 1.1, 1.0, 0.8], [22.2, 11.2, -1.8, 1.7, 1.45, 0.9], [24.6, 10.95, -1.85, 1.2, 0.95, 0.8], [26.6, 11.05, -1.75, 1.6, 1.15, 0.95]];
   boxes.forEach(([x, y, z, a, b, c], i) => {
-    k.box(i % 3 === 2 ? M.silver : M.gold, [a, b, c], [x, y, z], [0, 0, 0], 0.07, 1);
+    k.box(i === 1 ? M.silver : M.gold, [a, b, c], [x, y, z], [0, 0, 0], 0.07, 1);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.rod(M.alu, [x + sx * a * 0.52, y - b / 2 - 0.3, z + sz * c * 0.54], [x + sx * a * 0.52, y + b / 2 + 0.05, z + sz * c * 0.54], 0.03, 8);
     k.box(M.alu, [a * 0.5, 0.05, c * 0.5], [x, y + b / 2 + 0.03, z], [0, 0, 0], 0.02);
     k.rod(M.yellow, [x - a * 0.3, y + b / 2 + 0.16, z], [x + a * 0.3, y + b / 2 + 0.16, z], 0.02);
