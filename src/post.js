@@ -11,7 +11,7 @@ export function createPost(renderer, sun) {
   main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
   quad.frustumCulled = false;
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.55, 0.65, 1.15);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.24, 0.6, 1.3);
 
   const volume = new THREE.ShaderMaterial({
     vertexShader: VERT, depthTest: false, depthWrite: false,
@@ -53,7 +53,7 @@ export function createPost(renderer, sun) {
             vec3 p=o+rd*(float(i)+dn)*st;
             float bay=exp(-pow(max(p.y-11.5,0.)/3.2,2.))*smoothstep(4.5,2.,abs(p.z))*smoothstep(10.,14.,p.x)*smoothstep(33.,28.,p.x);
             float n=uNoise>.5?vnoise(p*.55+vec3(uTime*.12,0.,uTime*.05))*vnoise(p*1.4-uTime*.1)*2.:.5;
-            float den=.00035+bay*.03*n;
+            float den=.00008+bay*.03*n;
             if(uJet>0.){
               vec3 q=p-uJetP; float a=dot(q,uJetD), w=.07+max(a,0.)*.42, rr=length(q-uJetD*a);
               den+=uJet*step(0.,a)*exp(-a*.9)*exp(-rr*rr/(w*w))*(.6+1.2*n)*1.1;

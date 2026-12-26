@@ -75,17 +75,17 @@ function makeMaterials(mirror) {
   return {
     gold: std({ ...foil, color: 0xe0a040, metalness: 1, roughness: 0.85, normalScale: v2(1.5) }, { dirt: 0.25 }),
     silver: std({ ...foil, color: 0xc9ced2, metalness: 1, roughness: 0.8, normalScale: v2(0.9) }, { dirt: 0.3 }),
-    tube: std({ normalMap: quiN, roughnessMap: quiR, color: 0x9aa7b4, metalness: 0.95, roughness: 0.82, normalScale: v2(0.8) }, { dirt: 0.5, scale: 0.9, rim: 0.5 }),
+    tube: std({ normalMap: quiN, roughnessMap: quiR, color: 0x868d92, metalness: 0.95, roughness: 0.9, normalScale: v2(0.8) }, { dirt: 0.55, scale: 0.9, rim: 0.4, caustic: 0.3 }),
     alu: std({ ...pan, color: 0xb9bec2, metalness: 0.9, roughness: 1 }, { dirt: 0.4 }),
     dark: std({ ...pan, color: 0x23272b, metalness: 0.6, roughness: 1.2 }, { dirt: 0.3, rim: 0.2 }),
     white: std({ ...pan, color: 0xd9d9d4, metalness: 0.05, roughness: 1.2, normalScale: v2(0.5) }, { dirt: 0.35 }),
     fabric: std({ ...foil, color: 0xd8d6cc, metalness: 0, roughness: 2.2, normalScale: v2(0.6) }, { dirt: 0.3, sss: 0xfff0dc, thick: 0.5 }),
     yellow: std({ color: 0xd8941e, metalness: 0.3, roughness: 0.45 }, { dirt: 0.5 }),
-    radiator: std({ ...pan, color: 0xaebfd0, metalness: 1, roughness: 0.55, normalScale: v2(0.5), side: THREE.DoubleSide }, { dirt: 0.25, rim: 0.4 }),
+    radiator: std({ ...pan, color: 0x8f9894, metalness: 0.95, roughness: 0.95, normalScale: v2(0.5), side: THREE.DoubleSide }, { dirt: 0.45, rim: 0.3, caustic: 0.22 }),
     liner: std({ ...foil, color: 0xcfcdc4, metalness: 0.1, roughness: 1.8, normalScale: v2(0.7), side: THREE.DoubleSide }, { dirt: 0.4 }),
     solar: std({ color: 0x6b4a26, metalness: 0.55, roughness: 0.4, side: THREE.DoubleSide }, { dirt: 0.4, sss: 0xffa040, thick: 0.35 }),
     deck: std({ ...pan, color: 0x9aa4ad, metalness: 0.95, roughness: 0.5, normalScale: v2(0.35) }, { dirt: 0.3, mirror }),
-    lamp: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xfff1d0, emissiveIntensity: 9 }),
+    lamp: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xfff1d0, emissiveIntensity: 4 }),
     screen: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x46d6e8, emissiveIntensity: 1.6 }),
     beacon: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xff2a14, emissiveIntensity: 8 }),
   };
@@ -251,8 +251,8 @@ function buildShuttle(gltf, M) {
     const hull = o.name.startsWith('SM_Shuttle_M_Orig');
     let mat;
     if (hull) {
-      mat = new THREE.MeshStandardMaterial({ map: o.material.map, roughnessMap: o.material.roughnessMap, metalness: 0.05, roughness: 1, color: 0xf2f2ee });
-      enhance(mat, { dirt: 0.4, scale: 0.7, cut: BAY, rim: 0.4 });
+      mat = new THREE.MeshStandardMaterial({ map: o.material.map, roughnessMap: o.material.roughnessMap, metalness: 0.05, roughness: 1, color: 0xc9cbca });
+      enhance(mat, { dirt: 0.4, scale: 0.7, cut: BAY, rim: 0.4, caustic: 0.3, tiles: true });
     } else if (o.name.includes('Glas')) {
       mat = enhance(new THREE.MeshPhysicalMaterial({ color: 0x0a1116, roughness: 0.06, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.72 }), { dirt: 0.1, rim: 0.8 });
     } else mat = enhance(new THREE.MeshStandardMaterial({ color: 0x35383b, metalness: 0.7, roughness: 0.5 }), { cut: BAY });
@@ -290,14 +290,14 @@ export async function buildWorld(scene, mirror, onProgress) {
 
   // Komandan (jetpack) dan Spesialis (perbaikan Hubble).
   const A = G.astronaut_animated.scene;
-  prep(A, (o) => { o.material.color.multiplyScalar(1.1); o.material.metalness = 0; o.material.roughness = 0.95; enhance(o.material, { ...suit, scale: 1.4 }); });
+  prep(A, (o) => { o.material.color.setRGB(1.02, 1.14, 1.36); o.material.metalness = 0; o.material.roughness = 0.95; enhance(o.material, { ...suit, scale: 1.4 }); });
   W.cmd = makeRig(A, BONES.spice, 2.05, { y: 1.7, full: 2.85 }); scene.add(W.cmd.root);
   const B = G.mercenary_astronaut.scene, glassMat = visor();
   prep(B, (o) => {
     const n = o.material.name;
     if (/glass|eye_transp/.test(n)) { o.material = glassMat; o.castShadow = false; W.glass.push(o); return; }
     const skin = /head|teeth/.test(n), soft = /body/.test(n);
-    o.material.metalness = Math.min(o.material.metalness, soft || skin ? 0 : 1);
+    o.material.metalness = 0;
     enhance(o.material, skin ? { dirt: 0.05, sss: 0xff6a48, thick: 1.1, rim: 0.3, caustic: 0.3 } : { ...suit, sss: soft ? 0xfff0dc : null, whiten: true, scale: 2 });
   });
   W.spec = makeRig(B, BONES.mixamo, 2.0, { y: 1.16, full: 2.5 }); scene.add(W.spec.root);

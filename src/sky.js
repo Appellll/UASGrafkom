@@ -62,8 +62,8 @@ export function createSky(maps) {
           float glint=pow(max(dot(wn,H),0.),90.)*1.6+pow(max(dot(n,H),0.),14.)*.16;
           vec3 surf=mix(land,sea,ocean)*(day*1.9)+ocean*glint*vec3(1.,.93,.8)*day;
           // Kaustik air: jaring cahaya di laut dangkal dan di sekitar kilau matahari.
-          float cs=caustics(uv*vec2(520.,260.),uTime)*clamp(1.5-px*.5,0.,1.);
-          surf+=uCaustic*ocean*cs*day*vec3(.10,.34,.36)*(.25+1.4*coast+1.5*pow(max(dot(n,H),0.),10.));
+          float cs=caustics(uv*vec2(1500.,750.),uTime)*clamp(1.6-px*.45,0.,1.);
+          surf+=uCaustic*ocean*cs*day*vec3(.07,.24,.26)*(.12+1.3*coast+1.5*pow(max(dot(n,H),0.),10.));
           // Awan: peta awan + erosi fbm, bayangannya digeser ke arah matahari.
           vec2 su=sphUV(uEarthRot*normalize(n+uSunE*.006));
           float cRaw=textureGrad(tCloud,uv,dx,dy).r, cSh=textureLod(tCloud,su,2.).r;
@@ -85,6 +85,7 @@ export function createSky(maps) {
           if(b>0.) col+=(exp(-alt/.0045)*vec3(.55,.82,1.)*1.7+exp(-alt/.016)*vec3(.06,.26,.75)*.55)*day*mix(.45,1.,uRim);
           col+=uSunDisk*(smoothstep(.99994,.99998,sd)*400.+pow(max(sd,0.),2600.)*6.)*vec3(1.,.96,.9);
         }
+        col=mix(vec3(dot(col,vec3(.25,.6,.15))),col,mix(.5,1.,uSunDisk));   // versi environment map dibuat lebih netral
         gl_FragColor=vec4(max(col,0.),1.);
       }`,
   });

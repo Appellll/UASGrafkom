@@ -5,8 +5,8 @@ import { F, U, NOISE } from './features.js';
 //   dirt    : kekuatan noise noda + variasi kekasaran      sss    : warna tembus cahaya (kain, kulit), null = padat
 //   rim     : kekuatan fresnel rim                         caustic: pantulan kaustik laut dari arah bumi
 //   mirror  : { tex, matrix } hasil planar reflection      cut    : GLSL, bagian yang dibuang (vOP = posisi lokal)
-//   whiten  : ubah baju oranye jadi putih
-export function enhance(mat, { dirt = 0.35, scale = 1.6, sss = null, thick = 0.5, rim = 0.35, caustic = 0.5, mirror = null, cut = '', whiten = false } = {}) {
+//   whiten  : ubah baju oranye jadi putih                    tiles  : ubin pelindung panas shuttle
+export function enhance(mat, { dirt = 0.35, scale = 1.6, sss = null, thick = 0.5, rim = 0.35, caustic = 0.5, mirror = null, cut = '', whiten = false, tiles = false } = {}) {
   if (mat.userData.enhanced) return mat;
   mat.userData.enhanced = true;
   const own = {
@@ -14,7 +14,7 @@ export function enhance(mat, { dirt = 0.35, scale = 1.6, sss = null, thick = 0.5
     uSss: { value: new THREE.Color(sss ?? 0) }, uThick: { value: sss === null ? 0 : thick },
   };
   if (mirror) Object.assign(own, { tMirror: mirror.tex, uMirrorM: mirror.matrix });
-  mat.customProgramCacheKey = () => `enh${mirror ? 'M' : ''}${whiten ? 'W' : ''}${cut}`;
+  mat.customProgramCacheKey = () => `enh${mirror ? 'M' : ''}${whiten ? 'W' : ''}${tiles ? 'T' : ''}${cut}`;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, own, U, {
       fNoise: F.noise, fNormal: F.normal, fRough: F.rough, fSss: F.sss, fRim: F.rim, fCau: F.caustic, fPlanar: F.planar,
@@ -42,7 +42,10 @@ export function enhance(mat, { dirt = 0.35, scale = 1.6, sss = null, thick = 0.5
       .replace('#include <map_fragment>', `${cut ? `if(${cut}) discard;` : ''}
         #include <map_fragment>
         ${whiten ? `{ vec3 c=diffuseColor.rgb; float mx=max(c.r,max(c.g,c.b)), sat=(mx-min(c.r,min(c.g,c.b)))/max(mx,.001);
-          diffuseColor.rgb=mix(c,vec3(.80,.80,.77)*pow(mx,.75),smoothstep(.25,.6,sat)); }` : ''}
+          diffuseColor.rgb=mix(c,vec3(.80,.80,.77)*pow(mx,.75),smoothstep(.25,.6,sat)); diffuseColor.rgb=pow(diffuseColor.rgb,vec3(.45))*.88; }` : ''}
+        ${tiles ? `{ vec3 a=abs(cross(dFdx(vOP),dFdy(vOP))); vec2 q=(a.y>max(a.x,a.z)?vOP.xz:a.z>a.x?vOP.xy:vOP.zy)/.34; q.x+=.5*mod(floor(q.y),2.);
+          vec2 f=abs(fract(q)-.5), w=fwidth(q); float ln=max(smoothstep(.5-.03-w.x,.5,f.x),smoothstep(.5-.03-w.y,.5,f.y))*clamp(1.4-max(w.x,w.y)*2.5,0.,1.);
+          diffuseColor.rgb*=(1.-.38*ln)*mix(1.,.86+.2*hash13(vec3(floor(q),3.)),fNoise*clamp(1.4-max(w.x,w.y)*2.,0.,1.)); }` : ''}
         gN=mix(.5,fbm(vOP*uScale),fNoise);
         diffuseColor.rgb*=1.-uDirt*fNoise*smoothstep(.42,.85,gN)*.75;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
