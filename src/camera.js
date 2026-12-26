@@ -21,7 +21,7 @@ const ab = V(), ap = V(), cp = V();
 // Dorong kamera keluar dari semua penghalang; mengembalikan nama objek yang disentuh.
 export function collide(p, moving = []) {
   let hit = '';
-  for (let pass = 0; pass < 3; pass++) for (const s of [...SOLIDS, ...moving]) {
+  for (let pass = 0; pass < 8; pass++) for (const s of [...SOLIDS, ...moving]) {
     if (s.a) { ab.subVectors(s.b, s.a); const u = THREE.MathUtils.clamp(ap.subVectors(p, s.a).dot(ab) / ab.lengthSq(), 0, 1); cp.copy(s.a).addScaledVector(ab, u); }
     else cp.set(...['x', 'y', 'z'].map((k) => THREE.MathUtils.clamp(p[k], s.c[k] - s.h[k], s.c[k] + s.h[k])));
     const min = RADIUS + (s.r || 0), d = ap.subVectors(p, cp), l = d.length();

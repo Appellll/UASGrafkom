@@ -86,7 +86,7 @@ const toggles = Object.keys(LABELS).map((id, i) => {
     F[id].value = 1 - F[id].value; b.setAttribute('aria-pressed', String(!!F[id].value));
     if (id === 'shadow') sun.shadow.intensity = F.shadow.value;
     if (id === 'ambient') { ambient.intensity = 0.16 * F.ambient.value; }
-    if (id === 'transparent') W.glass.forEach((o) => { o.material.opacity = F.transparent.value ? 0.2 : 1; o.material.depthWrite = !F.transparent.value; });
+    if (id === 'transparent') W.glass.forEach((o) => { o.material.opacity = F.transparent.value ? 0.14 : 1; o.material.depthWrite = !F.transparent.value; });
     b.blur();
   };
   $(i < 12 ? '#fx' : '#lights').append(b);

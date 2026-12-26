@@ -270,7 +270,7 @@ function buildShuttle(gltf, M) {
 }
 
 // Kaca helm: bening, memantul, tanpa transmission pass yang berat.
-const visor = (tint = 0xbfd6e2, opacity = 0.2) => enhance(new THREE.MeshPhysicalMaterial({ color: tint, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity, envMapIntensity: 2.2, depthWrite: false }), { dirt: 0.12, scale: 9, rim: 1.1, caustic: 1 });
+const visor = (tint = 0xbfd6e2, opacity = 0.14) => enhance(new THREE.MeshPhysicalMaterial({ color: tint, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity, envMapIntensity: 2.2, depthWrite: false }), { dirt: 0.12, scale: 9, rim: 1.1, caustic: 1 });
 
 export async function buildWorld(scene, mirror, onProgress) {
   const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), names = ['earth', 'space_shuttle', 'astronaut_animated', 'mercenary_astronaut', 'space_suit', 'robotic_arm', 'satellite'];
@@ -298,6 +298,7 @@ export async function buildWorld(scene, mirror, onProgress) {
     if (/glass|eye_transp/.test(n)) { o.material = glassMat; o.castShadow = false; W.glass.push(o); return; }
     const skin = /head|teeth/.test(n), soft = /body/.test(n);
     o.material.metalness = 0;
+    if (skin) { o.material.emissive.set(0x4a3d34); o.material.emissiveMap = o.material.map; }   // lampu kecil di dalam helm
     enhance(o.material, skin ? { dirt: 0.05, sss: 0xff6a48, thick: 1.1, rim: 0.3, caustic: 0.3 } : { ...suit, sss: soft ? 0xfff0dc : null, whiten: true, scale: 2 });
   });
   W.spec = makeRig(B, BONES.mixamo, 2.0, { y: 1.16, full: 2.5 }); scene.add(W.spec.root);
