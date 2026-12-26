@@ -4,7 +4,7 @@ import { HUB, DOOR } from './world.js';
 import { U } from './features.js';
 import { setGroundTrack } from './sky.js';
 
-export const END = 124;                     // 00:00 - 02:04, satu take tanpa potongan
+export const END = 127;                     // 00:00 - 02:07, satu take tanpa potongan
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Kurva kunci: Hermite dengan tangen Catmull-Rom, jarak waktu boleh tidak sama.
@@ -33,13 +33,13 @@ const camTrack = track([
   [21, 17.2, 17.8, -4.9, 19.3, 15.9, -2.5, 11, 38],
   [28, 17.4, 17.6, -5.2, 18.9, 16.4, -2.6, 5, 38],
   [31.5, 19.3, 18.5, -5.3, 18.5, 16.7, -2.6, 2, 40],
-  [35, 21.2, 17.4, -3.2, 18.4, 16.6, -2.5, -4, 40],
-  [40, 20.4, 15.3, -3.9, 18.3, 16.9, -2.5, -12, 46],
-  [46, 19.6, 14.9, -3.6, 18.2, 17.0, -2.5, -16, 50],
-  [52, 19.4, 14.9, -3.7, 18.3, 17.0, -2.7, -12, 50],
-  [55, 19.8, 17.2, -5.4, 18.6, 17.6, -3.4, 0, 48],
-  [58.5, 18.2, 22.6, -5.6, 20.6, 14.0, -2.2, 24, 46],
-  [62, 19.4, 19.5, -6.6, 20.8, 12.6, -2.6, 14, 44],
+  [35, 20.9, 16.6, -4.2, 18.4, 16.6, -2.4, -4, 40],
+  [40, 19.3, 13.9, -4.5, 18.3, 16.9, -2.4, -10, 46],
+  [46, 18.8, 13.5, -4.3, 18.3, 16.9, -2.4, -14, 48],
+  [52, 18.9, 13.6, -4.4, 18.3, 17.0, -2.5, -10, 48],
+  [55, 19.6, 16.4, -6.4, 18.6, 17.4, -3.4, 0, 48],
+  [58.5, 18.6, 21.9, -6.4, 20.6, 14.4, -2.4, 24, 46],
+  [62, 19.6, 19.0, -6.9, 20.8, 12.9, -2.6, 14, 44],
   [66, 22.6, 14.2, -5.6, 20.3, 12.7, -2.8, 0, 42],
   [70, 22.0, 13.5, -5.4, 19.8, 12.8, -2.7, -6, 42],
   [74, 20.4, 14.4, -5.7, 17.9, 13.4, -2.4, -8, 42],
@@ -53,8 +53,9 @@ const camTrack = track([
   [116.6, 26.2, 17.2, 4.8, 19.4, 15.8, -1.8, -10, 46],
   [118.4, 26.0, 16.6, 4.6, 21.6, 16.2, -3.0, 8, 44],
   [120.6, 25.8, 15.8, 4.4, 25.6, 17.6, -5.0, 16, 42],
-  [122.4, 25.6, 15.4, 4.2, 24.6, 15.0, -3.0, -8, 44],
-  [124, 25.4, 15.2, 4.0, 22.6, 11.4, -1.6, -14, 40],
+  [122.2, 25.7, 14.4, 3.2, 23.6, 14.6, -3.0, -10, 46],
+  [123.6, 25.4, 11.9, 1.0, 21.4, 11.9, -0.4, -16, 48],
+  [127, 25.0, 11.0, 0.5, 20.6, 12.2, -0.2, -6, 44],
 ]);
 
 // Komandan: posisi pinggul, arah hadap, arah kepala.
@@ -65,8 +66,8 @@ const cmdTrack = track([
   [21, 19.55, 15.75, -3.85, -0.7, -0.1, 0.5, 0.0, 1, 0.1],
   [28, 19.2, 15.95, -3.95, -0.8, 0.0, 0.3, 0.0, 1, 0.0],
   [33, 18.4, 15.95, -3.8, -0.1, 0.0, 0.95, 0.0, 1, 0.1],
-  [38, 17.95, 16.1, -3.35, 0.15, -0.05, 0.95, 0.0, 1, 0.2],
-  [52, 17.95, 16.15, -3.3, 0.15, -0.1, 0.95, 0.0, 1, 0.25],
+  [38, 17.5, 16.15, -3.05, 0.8, -0.1, 0.35, 0.0, 1, 0.1],
+  [52, 17.5, 16.2, -3.0, 0.85, -0.15, 0.3, 0.0, 1, 0.15],
   [54.5, 18.6, 17.4, -4.5, 0.7, 0.2, -0.5, -0.2, 1, -0.3],
   [57.5, 19.6, 19.0, -4.3, 0.6, -0.7, 0.2, 0.7, 0.6, 0.1],
   [61, 20.9, 16.2, -3.6, 0.3, -0.8, 0.5, 0.7, 0.3, 0.3],
@@ -110,10 +111,10 @@ export function createStory(W) {
   // Arus puing datang dari arah pandang 01:45, melintasi area kerja.
   const FLOW = V(0.1, 0.12, 0.98).normalize(), SPEED = 34;
   const debris = Array.from({ length: W.debris.count }, () => ({
-    t: 114.5 + Math.pow(r(), 0.8) * 13, c: V(8 + r() * 28, 12.6 + r() * 15, 0), s: 0.25 + Math.pow(r(), 4) * 4.5,
+    t: 115 + Math.pow(r(), 0.8) * 12, c: V(8 + r() * 28, 12.6 + r() * 15, 0), s: 0.35 + Math.pow(r(), 3) * 5,
     ax: V(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), w: 2 + r() * 9,
   }));
-  const sats = [{ t: 117.2, c: V(23, 21, 0), w: 1.4 }, { t: 119.6, c: V(12, 19, 0), w: 2.2 }, { t: 121.6, c: V(30, 18, 0), w: 3 }, { t: 125, c: V(20, 26, 0), w: 1.1 }];
+  const sats = [{ t: 117.2, c: V(23, 21, 0), w: 1.4 }, { t: 119.6, c: V(12, 19, 0), w: 2.2 }, { t: 121.6, c: V(30, 18, 0), w: 3 }, { t: 124.5, c: V(17, 23, 0), w: 1.1 }];
   const sparks = Array.from({ length: W.sparks.count }, (_, i) => ({ h: HITS[i % HITS.length], v: V(r() - 0.5, r() - 0.3, r() - 0.2).normalize().multiplyScalar(2 + r() * 9), l: 0.4 + r() * 0.9 }));
   const obj = new THREE.Object3D(), specHome = HUB.clone().addScaledVector(DOOR, 3.02).add(V(0, 3.72, 0));
   const tangent = V().crossVectors(Y, DOOR).normalize(), W2 = W.arm;
@@ -149,14 +150,16 @@ export function createStory(W) {
     armL.lerp(V(20.35, 11.95, -2.3), span(t, 65, 72.5)); armR.lerp(V(19.95, 11.9, -2.35), span(t, 66, 72));
     const rail = (a) => V(HUB.x + Math.cos(a) * 2.3, 13.55, Math.sin(a) * 2.3);
     armL.lerp(rail(-0.75), span(t, 73, 87.5)); armR.lerp(rail(-1.1), span(t, 73.5, 87));
-    armR.lerp(local(W.cmd, -0.25, 1.05, 0.5), span(t, 109, 114));       // menunjuk puing
+    armR.lerp(W.cmd.root.position.clone().add(V(-0.45, 0.55, -1.1)), span(t, 109, 115));       // menunjuk puing
     reach(W.cmd, 'l', armL, poleL); reach(W.cmd, 'r', armR, poleR);
 
     // ---- Spesialis ----
     const loose = Math.max(0, t - 117.5), p = specHome.clone();
     p.y += Math.sin(t * 0.45) * 0.03;
     p.addScaledVector(V(1.75, 0.12, 0.35), Math.max(0, loose - 0.1) * Math.min(1, loose) ).add(V(0, 0, -Math.sin(Math.min(loose, 4) * 0.8) * 2.4));
-    orient(W.spec.root, p.toArray(), [-DOOR.x, -0.04, -DOOR.z], [0.05 * Math.sin(t * 0.3), 1, 0.05]);
+    const side = span(t, 30, 54, 6);                              // badan menyamping saat berdiskusi dengan komandan
+    p.add(V(0.55 * side, 0, 0.35 * side));
+    orient(W.spec.root, p.toArray(), [-1 + 0.2 * side, -0.05 - 0.2 * side, -0.12 - 0.6 * side], [0.05 * Math.sin(t * 0.3), 1, 0.05]);
     if (loose) W.spec.root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0.5, 0.35, 0.8).normalize(), loose * 1.9));   // rotasi sumbu bebas
     crewPose(W.spec, t + 9, 2, 0.8);
     turn(W.spec, 'head', 0.22 - 0.2 * span(t, 29, 38) + 0.06 * Math.sin(t * 0.5), 0.5 * span(t, 29, 39) + 0.35 * span(t, 44, 54) + 0.08 * Math.sin(t * 0.33), 0);
@@ -168,7 +171,7 @@ export function createStory(W) {
     reach(W.spec, 'l', hL, sL); reach(W.spec, 'r', hR, sR);
 
     // ---- Lengan robot (hierarki) ----
-    const hit = Math.max(0, t - 118.7), wr = V(18.4 + 0.5 * Math.sin(t * 0.08), 19.6 + 0.4 * Math.sin(t * 0.11), -6.4).add(V(1.5, -0.8, 1.2).multiplyScalar(Math.min(hit, 3)));
+    const hit = Math.max(0, t - 118.7), swing = THREE.MathUtils.smoothstep(t, 70, 87), wr = V(26 - 7.6 * swing + 0.4 * Math.sin(t * 0.08), 21 - 1.4 * swing + 0.4 * Math.sin(t * 0.11), -9.4 + 3 * swing).add(V(1.5, -0.8, 1.2).multiplyScalar(Math.min(hit, 3)));
     const S = W2.shoulder.position, to = wr.clone().sub(S), d = Math.min(to.length(), W2.L1 + W2.L2 - 0.05); to.normalize();
     const ca = (W2.L1 ** 2 + d * d - W2.L2 ** 2) / (2 * W2.L1 * d), out = V(0.55, 0.8, -0.25); out.addScaledVector(to, -out.dot(to)).normalize();
     const e = S.clone().addScaledVector(to, ca * W2.L1).addScaledVector(out, Math.sqrt(1 - ca * ca) * W2.L1), end = S.clone().addScaledVector(to, d);

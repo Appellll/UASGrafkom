@@ -3,7 +3,7 @@ import { F, LABELS, SUN } from './features.js';
 import { buildWorld } from './world.js';
 import { createStory, CAPTIONS, END } from './story.js';
 import { createPost } from './post.js';
-import { createFreeCamera } from './camera.js';
+import { createFreeCamera, collide } from './camera.js';
 
 const $ = (s) => document.querySelector(s);
 const renderer = new THREE.WebGLRenderer({ canvas: $('#view'), powerPreference: 'high-performance' });
@@ -14,7 +14,7 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 2.39, 0.08, 400);
 
 // ---- Pencahayaan: matahari (difus + spekular + bayangan), ambient tipis, pantulan bumi lewat environment ----
-const sun = new THREE.DirectionalLight(0xfff4e6, 6.5);
+const sun = new THREE.DirectionalLight(0xfff4e6, 4.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 2.6; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025;
 Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 90 });
 scene.add(sun, sun.target);
@@ -109,12 +109,13 @@ const focus = new THREE.Vector3();
 function frame(dt) {
   if (S.playing) { S.t += dt; if (S.t >= END) { S.t = END; play(false); if (S.mode === 'film') setMode('orbit'); } }
   story.update(S.t);
-  if (S.mode === 'film') { story.camera(camera, S.t); focus.fromArray(story.focus(S.t)); } else { free.update(dt); focus.set(0, 0, -7).applyMatrix4(camera.matrixWorld); }
+  if (S.mode === 'film') { story.camera(camera, S.t); S.hit = collide(camera.position); camera.updateMatrixWorld(true); focus.fromArray(story.focus(S.t)); } else { free.update(dt); focus.set(0, 0, -7).applyMatrix4(camera.matrixWorld); }
   // Shadow map mengikuti titik fokus kamera, digeser per texel supaya tepi bayangan tidak bergetar.
   focus.lerp(camera.position, 0.35); const g = 22 / 2048 * 8; focus.set(Math.round(focus.x / g) * g, Math.round(focus.y / g) * g, Math.round(focus.z / g) * g);
   sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN, 45);
   scene.updateMatrixWorld();
   renderMirror();
+  post.final.uniforms.uFade.value = S.mode === 'film' ? Math.min(1, S.t / 1.5 + (S.playing ? 0 : 1), (END - S.t) / 1.5 + (S.playing ? 0 : 1)) : 1;
   post.render(scene, camera, story.jet);
 
   const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
@@ -138,4 +139,4 @@ function loop(now) {
 $('#seek').max = END; setMode('film');
 $('#load').hidden = true; $('#start').hidden = false;
 S.raf = requestAnimationFrame(loop);
-window.FILM = { S, frame, story, W, F, camera, free, sun, post, renderer, scene, setMode, resize, THREE };   // untuk tes dan debug
+window.FILM = { collide, S, frame, story, W, F, camera, free, sun, post, renderer, scene, setMode, resize, THREE };   // untuk tes dan debug
