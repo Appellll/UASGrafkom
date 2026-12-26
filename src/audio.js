@@ -52,6 +52,17 @@ export function createAudio(ctx = new AudioContext()) {
   const motor = gain(0, body), motorA = osc('sawtooth', 84, motor), motorB = osc('triangle', 420, gain(0.18, motor));
   const riser = gain(0, master), riserF = filt('bandpass', 200, 2.2, riser); hiss(riserF); riser.connect(gain(0.5, hall));
 
+  // Musik latar dari file (opsional). Bila filenya tidak ada, musik latar buatan kode di atas yang dipakai.
+  let music = null, song = null;
+  if (ctx.resume && !(ctx instanceof OfflineAudioContext)) fetch('assets/audio/latar.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => b && ctx.decodeAudioData(b)).then((b) => { music = b; });
+  const playMusic = (t, w, on) => {
+    const want = music && on && t < music.duration;
+    if (song && (!want || Math.abs(w - t - song.zero) > 0.2)) { set(song.g.gain, 0, w, 0.03); song.s.stop(w + 0.2); song = null; }     // berhenti, atau waktu film bergeser
+    if (!want || song) return;
+    const g = gain(0, master), s = ctx.createBufferSource(); s.buffer = music; s.connect(g); s.start(w, t); set(g.gain, 1, w, 0.03);
+    song = { s, g, zero: w - t };
+  };
+
   // Bunyi sekali: nada meluruh (ping) dan semburan noise (burst).
   const decay = (g, w, v, dur, soft) => { g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + soft); g.gain.exponentialRampToValueAtTime(1e-4, w + dur); };
   const ping = (w, f, v, dur, to, f2 = f) => {
@@ -83,16 +94,18 @@ export function createAudio(ctx = new AudioContext()) {
 
   let phase = 0, prev = 0, armed = 0;
   // t: waktu film, w: waktu audio, dt: detik sejak panggilan lalu, level: volume utama 0..1.
-  function update(t, w, dt, { level = 1, jet = 0, hit = '' } = {}) {
+  function update(t, w, dt, { level = 1, jet = 0, hit = '', playing = false } = {}) {
+    playMusic(t, w, playing);
+    const mix = music ? 0.5 : 1;                                                                      // beri ruang untuk musik dari file
     if (t > prev && t - prev < 0.5) for (const e of events) if (e[0] > prev && e[0] <= t) e[1](w);     // lompatan waktu tidak memicu bunyi
     prev = t;
     const talk = Math.max(0, ...CAPTIONS.map(([a, b]) => span(t, a, b, 0.25))), end = t >= END;
     phase = (phase + dt * (end ? 0.2 : curve(t, BREATH))) % 1;
-    const amp = curve(t, BREATH_AMP) * (1 - 0.5 * talk), bump = (a, b) => (phase > a && phase < b ? Math.sin((Math.PI * (phase - a)) / (b - a)) ** 1.3 : 0);
+    const amp = mix * curve(t, BREATH_AMP) * (1 - 0.5 * talk), bump = (a, b) => (phase > a && phase < b ? Math.sin((Math.PI * (phase - a)) / (b - a)) ** 1.3 : 0);
     set(inhale.gain, amp * bump(0, 0.4), w, 0.03); set(exhale.gain, amp * 1.5 * bump(0.47, 0.95), w, 0.03);
-    set(score.gain, end ? 0.3 : curve(t, SCORE), w, 0.2); set(tone.frequency, curve(t, BRIGHT), w, 0.2);
+    set(score.gain, end ? 0.3 : music ? 0 : curve(t, SCORE), w, 0.2); set(tone.frequency, curve(t, BRIGHT), w, 0.2);
     for (const [g, k] of notes) set(g.gain, curve(t, k) * 0.13, w, 0.3);
-    set(radio.gain, talk * 0.15 * (0.75 + 0.25 * Math.sin(t * 23) * Math.sin(t * 7.1)), w, 0.02);
+    set(radio.gain, mix * talk * 0.15 * (0.75 + 0.25 * Math.sin(t * 23) * Math.sin(t * 7.1)), w, 0.02);
     set(jetG.gain, jet * 0.5, w, 0.08); set(jetF.frequency, 300 + 700 * jet, w, 0.1);
     const run = span(t, 70, 87, 2);
     set(motor.gain, run * 0.1, w, 0.2); set(motorA.frequency, 84 + 20 * run, w, 0.3); set(motorB.frequency, 420 + 110 * run, w, 0.3);
@@ -101,5 +114,5 @@ export function createAudio(ctx = new AudioContext()) {
     armed = hit ? 0.4 : Math.max(0, armed - dt);
     set(master.gain, level, w, 0.12);
   }
-  return { ctx, out: soft, update };
+  return { ctx, out: soft, update, song: () => song };
 }

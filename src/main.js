@@ -98,6 +98,7 @@ const toggles = Object.keys(LABELS).map((id, i) => {
 let audio;
 const mute = () => { S.mute = !S.mute; $('#mute').textContent = S.mute ? 'Suara mati' : 'Suara nyala'; $('#mute').setAttribute('aria-pressed', String(!S.mute)); };
 $('#mute').onclick = mute;
+document.addEventListener('visibilitychange', () => audio?.ctx[document.hidden ? 'suspend' : 'resume']());
 const play = (on) => { if (on) { audio ??= createAudio(); audio.ctx.resume(); } S.playing = on; $('#play').textContent = on ? 'Jeda' : 'Putar'; document.body.classList.toggle('playing', on); };
 let idle; addEventListener('pointermove', () => { document.body.classList.add('active'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('active'), 2500); });
 $('#play').onclick = () => { if (S.t >= END) S.t = 0; play(!S.playing); };
@@ -128,7 +129,7 @@ function frame(dt) {
   post.final.uniforms.uFade.value = S.mode === 'film' ? Math.min(1, S.t / 1.5 + (S.playing ? 0 : 1), (END - S.t) / 1.5 + (S.playing ? 0 : 1)) : 1;
   post.render(scene, camera, story.jet);
 
-  audio?.update(S.t, audio.ctx.currentTime, dt, { level: S.mute ? 0 : S.playing ? 1 : S.mode === 'film' ? 0 : 0.6, jet: story.jet.power, hit: S.mode === 'film' ? S.hit : free.hit });
+  audio?.update(S.t, audio.ctx.currentTime, dt, { level: S.mute ? 0 : S.playing ? 1 : S.mode === 'film' ? 0 : 0.6, playing: S.playing, jet: story.jet.power, hit: S.mode === 'film' ? S.hit : free.hit });
 
   const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('#time').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; $('#seek').value = S.t;
