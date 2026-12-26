@@ -40,7 +40,7 @@ Semua library ada di `vendor/`, jadi tidak perlu `npm install` atau internet.
 | `src/world.js` | Shuttle, ruang kargo, teleskop, lengan robot, astronot, puing |
 | `src/rig.js` | Pose tulang dan inverse kinematics lengan |
 | `src/story.js` | Jalur kamera, gerak tokoh, tumbukan, teks |
-| `src/audio.js` | Suara yang dibangkitkan dari kejadian scene |
+| `src/audio.js` | Suara yang dibangkitkan dari kejadian scene. Musik latar opsional dari `assets/audio/latar.mp3` (tidak ada di repository) |
 | `src/post.js` | Ambient occlusion, kabut volumetrik, bloom, ACES, efek lensa |
 | `src/camera.js` | Kamera bebas, kamera orbit, collision |
 | `assets/` | Model 3D, sumber dan lisensinya ada di [assets/CREDITS.md](assets/CREDITS.md) |

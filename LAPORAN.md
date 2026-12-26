@@ -46,7 +46,8 @@ Waktu di bawah adalah waktu di dalam film (angka di samping tombol Putar).
 
 ## Suara
 
-Semua suara dibangkitkan dengan Web Audio di `src/audio.js` dari kejadian yang sama dengan gambarnya, tanpa file rekaman.
+Efek suara dibangkitkan dengan Web Audio di `src/audio.js` dari kejadian yang sama dengan gambarnya, tanpa file rekaman.
+Hanya musik latar di video yang memakai rekaman, sumbernya ditulis di bawah tabel.
 Di ruang hampa bunyi tidak merambat, jadi yang terdengar hanya lewat helm, radio, dan getaran badan.
 
 | Suara | Sumber di scene |
@@ -57,7 +58,10 @@ Di ruang hampa bunyi tidak merambat, jadi yang terdengar hanya lewat helm, radio
 | Perkakas, pegangan, motor lengan robot | Mengikuti gerak tangan dan lengan robot |
 | Dentuman dan getaran logam | Lima tumbukan puing (01:56 - 02:03) |
 | Benturan kamera | Mengikuti collision kamera, juga di mode bebas |
-| Musik latar | Nada rendah yang menebal lalu sumbang menjelang tumbukan |
+| Musik latar | Audio film dari file lokal. Tanpa file itu: nada rendah buatan kode yang menebal lalu sumbang menjelang tumbukan |
+
+Musik latar di video diambil dari pembuka film *Gravity* (2013, musik oleh Steven Price), 00:00 - 02:03, dengan dialog diredam.
+Hak ciptanya milik pemegang hak film dan dipakai hanya untuk tugas kuliah ini. File audionya tidak disertakan di repository.
 
 ## Geometri dan gerak
 
