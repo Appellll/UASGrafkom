@@ -44,6 +44,21 @@ Waktu di bawah adalah waktu di dalam film (angka di samping tombol Putar).
 | Emissive bloom | Lampu ruang kargo, percikan tumbukan, matahari |
 | ACES filmic tone mapping | Pass terakhir, mengubah HDR ke warna layar |
 
+## Suara
+
+Semua suara dibangkitkan dengan Web Audio di `src/audio.js` dari kejadian yang sama dengan gambarnya, tanpa file rekaman.
+Di ruang hampa bunyi tidak merambat, jadi yang terdengar hanya lewat helm, radio, dan getaran badan.
+
+| Suara | Sumber di scene |
+|---|---|
+| Napas dan detak jantung | Makin cepat saat puing datang (01:45 - 02:05) |
+| Desis dan bip radio | Mengikuti teks percakapan |
+| Jetpack | Mengikuti kekuatan semburan komandan |
+| Perkakas, pegangan, motor lengan robot | Mengikuti gerak tangan dan lengan robot |
+| Dentuman dan getaran logam | Lima tumbukan puing (01:56 - 02:03) |
+| Benturan kamera | Mengikuti collision kamera, juga di mode bebas |
+| Musik latar | Nada rendah yang menebal lalu sumbang menjelang tumbukan |
+
 ## Geometri dan gerak
 
 - Kurva 3D: tali pengaman Catmull-Rom yang dihitung ulang tiap frame, jalur kamera Hermite.

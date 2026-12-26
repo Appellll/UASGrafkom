@@ -26,6 +26,7 @@ Semua library ada di `vendor/`, jadi tidak perlu `npm install` atau internet.
 | Roda mouse, + / - | Zoom in dan zoom out |
 | 1 sampai 9, 0, T, Y | Nyalakan atau matikan 12 teknik render |
 | J K L G | Ambient, diffuse, specular, transparency |
+| M | Suara nyala atau mati |
 | H | Sembunyikan panel (untuk merekam) |
 
 ## Isi folder
@@ -39,6 +40,7 @@ Semua library ada di `vendor/`, jadi tidak perlu `npm install` atau internet.
 | `src/world.js` | Shuttle, ruang kargo, teleskop, lengan robot, astronot, puing |
 | `src/rig.js` | Pose tulang dan inverse kinematics lengan |
 | `src/story.js` | Jalur kamera, gerak tokoh, tumbukan, teks |
+| `src/audio.js` | Suara yang dibangkitkan dari kejadian scene |
 | `src/post.js` | Ambient occlusion, kabut volumetrik, bloom, ACES, efek lensa |
 | `src/camera.js` | Kamera bebas, kamera orbit, collision |
 | `assets/` | Model 3D, sumber dan lisensinya ada di [assets/CREDITS.md](assets/CREDITS.md) |
