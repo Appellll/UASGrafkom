@@ -23,12 +23,14 @@ kbd { font: 600 11px/1 Consolas, monospace; display: inline-block; min-width: 16
 #fx button:hover, #lights button:hover { background: #ffffff12; }
 [aria-pressed="false"] { color: var(--dim); text-decoration: line-through; }
 
-#dock { position: fixed; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 12px; }
+#dock { position: fixed; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--panel); border-radius: 6px; transition: opacity 0.3s; }
+body.playing[data-mode="film"] :is(#panel, #hud) { display: none; }
+body.playing[data-mode="film"]:not(.active) #dock:not(:focus-within) { opacity: 0; }
 #seek { flex: 1; accent-color: var(--hot); min-width: 60px; }
 #time, #fps { font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; }
 #cap { position: fixed; left: 50%; bottom: 74px; translate: -50% 0; width: min(760px, 86vw); text-align: center; font-size: clamp(15px, 1.5vw, 20px); text-shadow: 0 1px 6px #000, 0 0 2px #000; pointer-events: none; }
-#hud { position: fixed; top: 16px; left: 16px; display: grid; gap: 4px; pointer-events: none; text-shadow: 0 1px 4px #000; }
-#help { color: var(--dim); max-width: 40ch; }
+#hud { position: fixed; top: 16px; left: 16px; display: grid; gap: 4px; pointer-events: none; padding: 10px 12px; background: var(--panel); border-radius: 6px; }
+#help { color: var(--dim); max-width: 44ch; font-size: 13px; }
 #hit { color: #ff7a5c; font-weight: 600; min-height: 1.4em; }
 body[data-mode="film"] #help, body[data-mode="film"] #hit { display: none; }
 body.clean #panel, body.clean #dock, body.clean #hud { display: none; }

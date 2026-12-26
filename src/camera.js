@@ -58,7 +58,7 @@ export function createFreeCamera(cam, dom, W) {
 
   S.enter = (mode) => {
     S.on = true; S.mode = mode; fov = cam.fov; vel.set(0, 0, 0);
-    if (mode === 'orbit') sph.setFromVector3(ap.subVectors(cam.position, target));
+    if (mode === 'orbit') { sph.setFromVector3(ap.subVectors(cam.position, target)); sph.radius = Math.max(sph.radius, 13); sph.phi = Math.min(sph.phi, 1.75); }
   };
   S.update = (dt) => {
     const k = (a, b) => (keys[a] ? 1 : 0) - (keys[b] ? 1 : 0);

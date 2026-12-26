@@ -41,10 +41,11 @@ scene.add(W.sky); W.sky.material.uniforms.uSunDisk.value = 1;
 for (const o of [W.sky, W.hubble.group, W.arm.shoulder, W.cmd.root, W.bay.group]) o.traverse((c) => c.layers.enable(1));
 W.bay.deck.layers.set(0);
 
-const PLANE_Y = 11.11, rp = new THREE.Vector3(), clip = new THREE.Vector4(), cq = new THREE.Vector4(), pl = new THREE.Plane();
+const PLANE_Y = 11.11, rp = new THREE.Vector3(), clip = new THREE.Vector4(), cq = new THREE.Vector4(), pl = new THREE.Plane(), fr = new THREE.Frustum(), vp = new THREE.Matrix4();
 function renderMirror() {
   const c = mirror.cam;
-  if (!F.planar.value || camera.position.y < PLANE_Y) return;
+  // Cermin hanya dirender bila mejanya masuk pandangan kamera.
+  if (!F.planar.value || camera.position.y < PLANE_Y || !fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsObject(W.bay.deck)) return;
   c.position.set(camera.position.x, 2 * PLANE_Y - camera.position.y, camera.position.z);
   camera.getWorldDirection(rp); rp.y *= -1; rp.add(c.position);
   c.up.set(0, 1, 0).applyQuaternion(camera.quaternion); c.up.y *= -1; c.lookAt(rp);
@@ -60,7 +61,7 @@ function renderMirror() {
 }
 
 // ---- Waktu, mode, antarmuka ----
-const S = { t: 0, playing: false, mode: 'film', scale: 1, auto: true, w: 0, h: 0 };
+const S = { t: 0, playing: false, mode: 'film', scale: 0.85, max: 1, auto: true, w: 0, h: 0 };
 function resize() {
   const w = innerWidth, h = innerHeight, film = S.mode === 'film', cw = film ? Math.min(w, h * 2.39) : w, ch = film ? cw / 2.39 : h;
   camera.aspect = cw / ch; camera.updateProjectionMatrix();
@@ -92,7 +93,8 @@ const toggles = Object.keys(LABELS).map((id, i) => {
   return b;
 });
 
-const play = (on) => { S.playing = on; $('#play').textContent = on ? 'Jeda' : 'Putar'; };
+const play = (on) => { S.playing = on; $('#play').textContent = on ? 'Jeda' : 'Putar'; document.body.classList.toggle('playing', on); };
+let idle; addEventListener('pointermove', () => { document.body.classList.add('active'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('active'), 2500); });
 $('#play').onclick = () => { if (S.t >= END) S.t = 0; play(!S.playing); };
 $('#seek').oninput = (e) => { S.t = +e.target.value; };
 $('#film').onclick = () => setMode('film'); $('#free').onclick = () => setMode('free'); $('#orbit').onclick = () => setMode('orbit');
@@ -106,6 +108,8 @@ addEventListener('keydown', (e) => {
 });
 
 const focus = new THREE.Vector3();
+let tick = 0;
+renderer.shadowMap.autoUpdate = false;                            // shadow map diperbarui tiap dua frame
 function frame(dt) {
   if (S.playing) { S.t += dt; if (S.t >= END) { S.t = END; play(false); if (S.mode === 'film') setMode('orbit'); } }
   story.update(S.t);
@@ -113,6 +117,7 @@ function frame(dt) {
   // Shadow map mengikuti titik fokus kamera, digeser per texel supaya tepi bayangan tidak bergetar.
   focus.lerp(camera.position, 0.35); const g = 22 / 2048 * 8; focus.set(Math.round(focus.x / g) * g, Math.round(focus.y / g) * g, Math.round(focus.z / g) * g);
   sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN, 45);
+  renderer.shadowMap.needsUpdate = !S.playing || tick++ % 2 === 0;
   scene.updateMatrixWorld();
   renderMirror();
   post.final.uniforms.uFade.value = S.mode === 'film' ? Math.min(1, S.t / 1.5 + (S.playing ? 0 : 1), (END - S.t) / 1.5 + (S.playing ? 0 : 1)) : 1;
@@ -124,19 +129,21 @@ function frame(dt) {
   $('#hit').textContent = S.mode !== 'film' && free.hit ? `Tabrakan: ${free.hit}` : '';
 }
 
-// Resolusi adaptif: turun bila di bawah 30 fps, naik lagi bila longgar.
+// Resolusi adaptif: turun bila di bawah 40 fps, naik lagi pelan-pelan bila longgar.
 let last = performance.now(), acc = 0, n = 0;
 function loop(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  frame(dt); acc += dt; n++;
+  const real = (now - last) / 1000; last = now;
+  frame(Math.min(0.1, real)); acc += real; n++;
   if (acc > 1.2) {
     const fps = n / acc; S.fps = fps; $('#fps').textContent = `${fps.toFixed(0)} fps, ${S.w}x${S.h}`;
-    if (S.auto) { const next = THREE.MathUtils.clamp(S.scale * (fps < 27 ? 0.85 : fps > 50 ? 1.1 : 1), 0.45, 1); if (Math.abs(next - S.scale) > 0.01) { S.scale = next; resize(); } }
+    if (S.auto) { S.max = fps < 40 ? Math.max(0.6, S.scale * 0.93) : Math.min(1, S.max * 1.012); const next = THREE.MathUtils.clamp(S.scale * (fps < 40 ? 0.88 : fps > 56 ? 1.08 : 1), 0.6, S.max); if (Math.abs(next - S.scale) > 0.01) { S.scale = next; resize(); } }
     acc = 0; n = 0;
   }
   S.raf = requestAnimationFrame(loop);
 }
 $('#seek').max = END; setMode('film');
+for (const t of [118, 60, 0]) { S.t = t; frame(0); }              // pemanasan: semua shader dikompilasi sebelum film mulai
+last = performance.now();
 $('#load').hidden = true; $('#start').hidden = false;
 S.raf = requestAnimationFrame(loop);
 window.FILM = { collide, S, frame, story, W, F, camera, free, sun, post, renderer, scene, setMode, resize, THREE };   // untuk tes dan debug
