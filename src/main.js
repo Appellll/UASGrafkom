@@ -4,6 +4,7 @@ import { buildWorld } from './world.js';
 import { createStory, CAPTIONS, END } from './story.js';
 import { createPost } from './post.js';
 import { createFreeCamera, collide } from './camera.js';
+import { createAudio } from './audio.js';
 
 const $ = (s) => document.querySelector(s);
 const renderer = new THREE.WebGLRenderer({ canvas: $('#view'), powerPreference: 'high-performance' });
@@ -93,7 +94,11 @@ const toggles = Object.keys(LABELS).map((id, i) => {
   return b;
 });
 
-const play = (on) => { S.playing = on; $('#play').textContent = on ? 'Jeda' : 'Putar'; document.body.classList.toggle('playing', on); };
+// Browser baru mengizinkan suara setelah ada klik atau tombol, jadi audio dibuat saat pertama kali diputar.
+let audio;
+const mute = () => { S.mute = !S.mute; $('#mute').textContent = S.mute ? 'Suara mati' : 'Suara nyala'; $('#mute').setAttribute('aria-pressed', String(!S.mute)); };
+$('#mute').onclick = mute;
+const play = (on) => { if (on) { audio ??= createAudio(); audio.ctx.resume(); } S.playing = on; $('#play').textContent = on ? 'Jeda' : 'Putar'; document.body.classList.toggle('playing', on); };
 let idle; addEventListener('pointermove', () => { document.body.classList.add('active'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('active'), 2500); });
 $('#play').onclick = () => { if (S.t >= END) S.t = 0; play(!S.playing); };
 $('#seek').oninput = (e) => { S.t = +e.target.value; };
@@ -103,7 +108,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey) return;
   const i = KEYS.indexOf(e.key.toUpperCase());
   if (i >= 0) return toggles[i].click();
-  const act = { Space: () => { e.preventDefault(); $('#intro').hidden ? $('#play').click() : $('#start').click(); }, KeyF: () => setMode('free'), KeyO: () => setMode('orbit'), KeyV: () => setMode('film'), KeyR: () => { S.t = 0; setMode('film'); play(true); }, KeyH: () => document.body.classList.toggle('clean') };
+  const act = { Space: () => { e.preventDefault(); $('#intro').hidden ? $('#play').click() : $('#start').click(); }, KeyF: () => setMode('free'), KeyO: () => setMode('orbit'), KeyV: () => setMode('film'), KeyR: () => { S.t = 0; setMode('film'); play(true); }, KeyM: mute, KeyH: () => document.body.classList.toggle('clean') };
   act[e.code]?.();
 });
 
@@ -122,6 +127,8 @@ function frame(dt) {
   renderMirror();
   post.final.uniforms.uFade.value = S.mode === 'film' ? Math.min(1, S.t / 1.5 + (S.playing ? 0 : 1), (END - S.t) / 1.5 + (S.playing ? 0 : 1)) : 1;
   post.render(scene, camera, story.jet);
+
+  audio?.update(S.t, audio.ctx.currentTime, dt, { level: S.mute ? 0 : S.playing ? 1 : S.mode === 'film' ? 0 : 0.6, jet: story.jet.power, hit: S.mode === 'film' ? S.hit : free.hit });
 
   const m = Math.floor(S.t / 60), s = Math.floor(S.t % 60);
   $('#time').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; $('#seek').value = S.t;
@@ -146,4 +153,4 @@ for (const t of [118, 60, 0]) { S.t = t; frame(0); }              // pemanasan: 
 last = performance.now();
 $('#load').hidden = true; $('#start').hidden = false;
 S.raf = requestAnimationFrame(loop);
-window.FILM = { collide, S, frame, story, W, F, camera, free, sun, post, renderer, scene, setMode, resize, THREE };   // untuk tes dan debug
+window.FILM = { get audio() { return audio; }, collide, S, frame, story, W, F, camera, free, sun, post, renderer, scene, setMode, resize, THREE };   // untuk tes dan debug

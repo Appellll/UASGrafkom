@@ -23,7 +23,7 @@ function track(keys) {
     return tan[i].map((m, j) => (2 * u3 - 3 * u2 + 1) * keys[i][j + 1] + (u3 - 2 * u2 + u) * h * m + (3 * u2 - 2 * u3) * keys[i + 1][j + 1] + (u3 - u2) * h * tan[i + 1][j]);
   };
 }
-const span = (t, a, b, f = 1) => THREE.MathUtils.smoothstep(t, a, a + f) * (1 - THREE.MathUtils.smoothstep(t, b - f, b));
+export const span = (t, a, b, f = 1) => THREE.MathUtils.smoothstep(t, a, a + f) * (1 - THREE.MathUtils.smoothstep(t, b - f, b));
 
 // Kamera: waktu, posisi, titik pandang, roll (derajat), fov.
 const camTrack = track([
@@ -85,7 +85,7 @@ const cmdTrack = track([
 ]);
 
 // Hantaman puing: waktu dan tempat.
-const HITS = [[116.4, 17.6, 20.4, -2.0], [117.5, 18.9, 16.4, -1.9], [118.7, 24.6, 12.2, -1.8], [120.4, 16.6, 23.0, 1.2], [122.7, 22.3, 12.0, -1.6]];
+export const HITS = [[116.4, 17.6, 20.4, -2.0], [117.5, 18.9, 16.4, -1.9], [118.7, 24.6, 12.2, -1.8], [120.4, 16.6, 23.0, 1.2], [122.7, 22.3, 12.0, -1.6]];
 
 export const CAPTIONS = [
   [1.5, 6, 'KENDALI MISI: Semua kru, misi dihentikan. Lepaskan teleskop dan kembali ke pesawat.'],
